@@ -26,11 +26,11 @@ function App() {
   const [priorityFilter, setPriorityFilter] = useState("");
 
   const fetchData = () => {
-    axios.get("http://127.0.0.1:5000/metrics")
+    axios.get("https://crm-automation-api.onrender.com/metrics")
       .then((res) => setMetrics(res.data))
       .catch((err) => console.log(err));
 
-    axios.get("http://127.0.0.1:5000/leads")
+    axios.get("https://crm-automation-api.onrender.com/leads")
       .then((res) => setLeads(res.data))
       .catch((err) => console.log(err));
   };
@@ -40,7 +40,7 @@ function App() {
   }, []);
 
   const updateLeadStatus = (leadId, newStatus) => {
-    axios.put(`http://127.0.0.1:5000/leads/${leadId}/status`, {
+    axios.put(`https://crm-automation-api.onrender.com/leads/${leadId}/status`, {
       status: newStatus,
     })
     .then(() => fetchData())
