@@ -13,6 +13,8 @@ import {
 } from "recharts";
 
 function App() {
+  const API_URL = "https://crm-automation-api.onrender.com";
+
   const [metrics, setMetrics] = useState({
     total_leads: 0,
     new: 0,
@@ -25,26 +27,31 @@ function App() {
   const [statusFilter, setStatusFilter] = useState("");
   const [priorityFilter, setPriorityFilter] = useState("");
 
-  const fetchData = () => {
-    axios.get("https://crm-automation-api.onrender.com/metrics")
-      .then((res) => setMetrics(res.data))
-      .catch((err) => console.log(err));
+  const fetchData = async () => {
+    try {
+      const metricsResponse = await axios.get(`${API_URL}/metrics`);
+      setMetrics(metricsResponse.data);
 
-    axios.get("https://crm-automation-api.onrender.com/leads")
-      .then((res) => setLeads(res.data))
-      .catch((err) => console.log(err));
+      const leadsResponse = await axios.get(`${API_URL}/leads`);
+      setLeads(leadsResponse.data);
+    } catch (error) {
+      console.error("Erro ao buscar dados:", error);
+    }
   };
 
   useEffect(() => {
     fetchData();
   }, []);
 
-  const updateLeadStatus = (leadId, newStatus) => {
-    axios.put(`https://crm-automation-api.onrender.com/leads/${leadId}/status`, {
-      status: newStatus,
-    })
-    .then(() => fetchData())
-    .catch((err) => console.log(err));
+  const updateLeadStatus = async (leadId, newStatus) => {
+    try {
+      await axios.put(`${API_URL}/leads/${leadId}/status`, {
+        status: newStatus,
+      });
+      fetchData();
+    } catch (error) {
+      console.error("Erro ao atualizar status:", error);
+    }
   };
 
   const filteredLeads = leads.filter((lead) => {
@@ -69,18 +76,22 @@ function App() {
           <h3>Total de Leads</h3>
           <p>{metrics.total_leads}</p>
         </div>
+
         <div className="card">
           <h3>Novos</h3>
           <p>{metrics.new}</p>
         </div>
+
         <div className="card">
           <h3>Contatados</h3>
           <p>{metrics.contacted}</p>
         </div>
+
         <div className="card">
           <h3>Qualificados</h3>
           <p>{metrics.qualified}</p>
         </div>
+
         <div className="card">
           <h3>Fechados</h3>
           <p>{metrics.closed}</p>
@@ -88,8 +99,9 @@ function App() {
       </div>
 
       <h2>Funil de Leads</h2>
+
       <div style={{ width: "100%", height: 300 }}>
-        <ResponsiveContainer>
+        <ResponsiveContainer width="100%" height="100%">
           <BarChart data={chartData}>
             <CartesianGrid strokeDasharray="3 3" />
             <XAxis dataKey="name" />
@@ -115,6 +127,7 @@ function App() {
           <option value="">Todas as Prioridades</option>
           <option value="high">high</option>
           <option value="medium">medium</option>
+          <option value="low">low</option>
         </select>
       </div>
 
@@ -127,6 +140,7 @@ function App() {
             <th>Status</th>
           </tr>
         </thead>
+
         <tbody>
           {filteredLeads.length > 0 ? (
             filteredLeads.map((lead) => (
